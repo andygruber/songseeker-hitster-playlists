@@ -1,13 +1,10 @@
 use log::{debug, error};
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
-use std::{
-    collections::{HashMap, HashSet},
-    sync::atomic::{AtomicUsize, Ordering},
-};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
-use crate::{checker::Checker, csv_parser::read_csv, song::Song};
+use crate::{csv_parser::read_csv, song::Song};
 
-#[derive(Debug, serde::Deserialize, Clone)]
+#[derive(Debug, serde::Deserialize, serde::Serialize, Clone)]
 pub struct Record {
     #[serde(rename = "File")]
     pub file: String,
@@ -74,41 +71,5 @@ impl ParsedRecord {
                 }
             });
         error_count.load(Ordering::SeqCst) == 0
-    }
-    pub async fn check_availability(
-        &self,
-        country: &str,
-    ) -> Result<HashSet<usize>, Box<dyn std::error::Error>> {
-        let id_to_index = self.build_id_index();
-        let checker = Checker::new();
-
-        let all_ids: Vec<String> = id_to_index.keys().cloned().collect();
-        let mut blocked_indices: HashSet<usize> = HashSet::new();
-
-        for chunk in all_ids.chunks(50) {
-            let id_refs: Vec<&str> = chunk.iter().map(|s| s.as_str()).collect();
-
-            match checker.check_availability(id_refs, country).await {
-                Ok(results) => {
-                    for (id, is_available) in results {
-                        if !is_available {
-                            if let Some(&idx) = id_to_index.get(&id) {
-                                blocked_indices.insert(idx);
-                            }
-                        }
-                    }
-                }
-                Err(e) => error!("Fehler beim API-Check: {}", e),
-            }
-        }
-
-        Ok(blocked_indices)
-    }
-    fn build_id_index(&self) -> HashMap<String, usize> {
-        self.songs
-            .iter()
-            .enumerate()
-            .filter_map(|(i, song)| song.get_yt_id().map(|id| (id, i)))
-            .collect()
     }
 }

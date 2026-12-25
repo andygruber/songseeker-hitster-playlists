@@ -19,7 +19,13 @@ To run the scripts or update the data yourself, you need your own **YouTube API 
 4. Add your key to the file:
    ```env
    API_KEY=YOUR_YOUTUBE_API_KEY_HERE
+   SPOTIFY_API_URL=https://your-spotify-api.example/api/isrc
+   # Optional fallback to the official Spotify Web API (rate-limited, batched by 50):
+   SPOTIFY_CLIENT_ID=YOUR_SPOTIFY_CLIENT_ID
+   SPOTIFY_CLIENT_SECRET=YOUR_SPOTIFY_CLIENT_SECRET
+   SPOTIFY_RATE_LIMIT_MS=250
    ```
+   The Spotify variables are only needed when running `--spotify` to import new/updated sets from `spotify.json`.
 
 ## Content
 The data includes all German Hitster cards from the original game, the [official Hitster website](https://hitstergame.com/de-de/), and the public playlist on [Spotify: Hitster - Deutsch](https://open.spotify.com/playlist/26zIHVncgI9HmHlgYWwnDi).

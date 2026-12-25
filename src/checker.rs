@@ -156,12 +156,12 @@ impl Checker {
                                 is_available = false;
                             }
                         }
+                    }
+                }
 
-                        if let Some(status) = &item.status {
-                            if !status.embeddable || status.upload_status != "processed" {
-                                is_available = false;
-                            }
-                        }
+                if let Some(status) = &item.status {
+                    if !status.embeddable || status.upload_status != "processed" {
+                        is_available = false;
                     }
                 }
 
